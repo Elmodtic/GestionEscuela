@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Gestión Escolar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f0f2f5; }
+        .card { border: none; shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .header-title { color: #0d6efd; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4 header-title">🎓 Sistema de Gestión Escolar</h2>
+
+    <ul class="nav nav-pills mb-3 justify-content-center" id="pills-tab" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="pills-estudiantes-tab" data-bs-toggle="pill" data-bs-target="#pills-estudiantes" type="button">👨‍🎓 Estudiantes</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="pills-profesores-tab" data-bs-toggle="pill" data-bs-target="#pills-profesores" type="button">👨‍🏫 Profesores</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="pills-tabContent">
+        
+        <div class="tab-pane fade show active" id="pills-estudiantes">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card p-4">
+                        <h5>Nuevo Estudiante</h5>
+                        <input type="number" id="estId" class="form-control mb-2" placeholder="ID Estudiante">
+                        <input type="text" id="estNombre" class="form-control mb-2" placeholder="Nombre">
+                        <input type="text" id="estApellido" class="form-control mb-2" placeholder="Apellido">
+                        <label>Fecha Nacimiento:</label>
+                        <input type="date" id="estFecha" class="form-control mb-2">
+                        <input type="text" id="estGrado" class="form-control mb-2" placeholder="Grado (Ej: Sexto)">
+                        <button onclick="guardarEstudiante()" class="btn btn-primary w-100">Guardar Estudiante</button>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-4">
+                        <h5>Lista de Estudiantes</h5>
+                        <table class="table table-striped">
+                            <thead><tr><th>ID</th><th>Nombre</th><th>Apellido</th><th>Grado</th></tr></thead>
+                            <tbody id="tablaEstudiantes"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pills-profesores">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card p-4">
+                        <h5>Nuevo Profesor</h5>
+                        <input type="number" id="profId" class="form-control mb-2" placeholder="ID Profesor">
+                        <input type="text" id="profNombre" class="form-control mb-2" placeholder="Nombre">
+                        <input type="text" id="profApellido" class="form-control mb-2" placeholder="Apellido">
+                        <input type="text" id="profEspecialidad" class="form-control mb-2" placeholder="Especialidad">
+                        <input type="email" id="profEmail" class="form-control mb-2" placeholder="Correo Electrónico">
+                        <button onclick="guardarProfesor()" class="btn btn-success w-100">Guardar Profesor</button>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-4">
+                        <h5>Lista de Profesores</h5>
+                        <table class="table table-striped">
+                            <thead><tr><th>ID</th><th>Nombre</th><th>Especialidad</th><th>Email</th></tr></thead>
+                            <tbody id="tablaProfesores"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // TU URL DEL BACKEND (Copiada de Swagger)
+    const API_URL = "https://localhost:7167/api"; 
+
+    // --- FUNCIONES PARA ESTUDIANTES ---
+    async function cargarEstudiantes() {
+        const respuesta = await fetch(`${API_URL}/Estudiantes`);
+        const datos = await respuesta.json();
+        let html = "";
+        datos.forEach(d => {
+            html += `<tr>
+                        <td>${d.estudiante_id}</td>
+                        <td>${d.nombre}</td>
+                        <td>${d.apellido}</td>
+                        <td>${d.grado}</td>
+                     </tr>`;
+        });
+        document.getElementById("tablaEstudiantes").innerHTML = html;
+    }
+
+    async function guardarEstudiante() {
+        const nuevo = {
+            estudiante_id: parseInt(document.getElementById("estId").value),
+            nombre: document.getElementById("estNombre").value,
+            apellido: document.getElementById("estApellido").value,
+            fecha_nacimiento: document.getElementById("estFecha").value,
+            grado: document.getElementById("estGrado").value
+        };
+
+        await fetch(`${API_URL}/Estudiantes`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nuevo)
+        });
+        alert("Estudiante Guardado!");
+        cargarEstudiantes(); // Recargar tabla
+    }
+
+    // --- FUNCIONES PARA PROFESORES ---
+    async function cargarProfesores() {
+        const respuesta = await fetch(`${API_URL}/Profesores`);
+        const datos = await respuesta.json();
+        let html = "";
+        datos.forEach(d => {
+            html += `<tr>
+                        <td>${d.profesor_id}</td>
+                        <td>${d.nombre}</td>
+                        <td>${d.especialidad}</td>
+                        <td>${d.email}</td>
+                     </tr>`;
+        });
+        document.getElementById("tablaProfesores").innerHTML = html;
+    }
+
+    async function guardarProfesor() {
+        const nuevo = {
+            profesor_id: parseInt(document.getElementById("profId").value),
+            nombre: document.getElementById("profNombre").value,
+            apellido: document.getElementById("profApellido").value,
+            especialidad: document.getElementById("profEspecialidad").value,
+            email: document.getElementById("profEmail").value
+        };
+
+        await fetch(`${API_URL}/Profesores`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nuevo)
+        });
+        alert("Profesor Guardado!");
+        cargarProfesores(); // Recargar tabla
+    }
+
+    // Cargar datos al iniciar
+    cargarEstudiantes();
+    cargarProfesores();
+</script>
+
+</body>
+</html>
